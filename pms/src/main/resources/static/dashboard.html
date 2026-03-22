@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+        <meta charset="UTF-8">
+    <style>
+        body {
+          font-family: Arial;
+          background: #f4f6f9;
+          padding: 20px;
+        }
+
+        h2 {
+          text-align: center;
+        }
+
+        .container {
+          background: white;
+          padding: 20px;
+          border-radius: 10px;
+        }
+
+        input {
+          padding: 8px;
+          margin: 5px;
+        }
+
+        button {
+          padding: 8px 12px;
+          margin: 5px;
+          cursor: pointer;
+        }
+
+        table {
+          width: 100%;
+          margin-top: 20px;
+          border-collapse: collapse;
+        }
+
+        th, td {
+          padding: 10px;
+          border: 1px solid #ddd;
+        }
+
+        th {
+          background: #4facfe;
+          color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Product Dashboard</h2>
+
+<div class="container">
+
+    <button onclick="logout()">Logout</button>
+
+    <br><br>
+
+    <input id="n" placeholder="Name">
+    <input id="pr" placeholder="Price">
+    <input id="d" placeholder="Description">
+
+    <button onclick="save()">Save</button>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Description</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+
+        <tbody id="list"></tbody>
+    </table>
+
+</div>
+
+<script>
+
+    let editId = null;
+
+    async function load(){
+     const res = await fetch('/api/products',{credentials:'include'});
+
+     if(res.status === 401){
+      location.href="login.html";
+      return;
+     }
+
+     const data = await res.json();
+
+     list.innerHTML = data.map(p => `
+     <tr>
+      <td>${p.name}</td>
+      <td>₹${p.price}</td>
+      <td>${p.description}</td>
+      <td>
+       <button onclick="edit(${p.id})">Edit</button>
+       <button onclick="del(${p.id})">Delete</button>
+      </td>
+     </tr>
+     `).join('');
+    }
+
+    async function edit(id){
+     const res = await fetch('/api/products',{credentials:'include'});
+     const data = await res.json();
+     const p = data.find(x => x.id === id);
+
+     editId = p.id;
+     n.value = p.name;
+     pr.value = p.price;
+     d.value = p.description;
+    }
+
+    async function save(){
+     const body = {
+      name: n.value.trim(),
+      price: pr.value ? parseInt(pr.value) : 0,
+      description: d.value.trim()
+     };
+
+     if(editId){
+      await fetch('/api/products/'+editId,{
+       method:'PUT',
+       credentials:'include',
+       headers:{'Content-Type':'application/json'},
+       body:JSON.stringify(body)
+      });
+      editId = null;
+     } else {
+      await fetch('/api/products',{
+       method:'POST',
+       credentials:'include',
+       headers:{'Content-Type':'application/json'},
+       body:JSON.stringify(body)
+      });
+     }
+
+     n.value=""; pr.value=""; d.value="";
+     load();
+    }
+
+    async function del(id){
+     await fetch('/api/products/'+id,{
+      method:'DELETE',
+      credentials:'include'
+     });
+     load();
+    }
+
+    async function logout(){
+     await fetch('/api/auth/logout',{
+      method:'POST',
+      credentials:'include'
+     });
+     location.href="login.html";
+    }
+
+    load();
+</script>
+
+</body>
+</html>

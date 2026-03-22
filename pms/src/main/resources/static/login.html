@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+          font-family: Arial;
+          background: linear-gradient(to right, #4facfe, #00f2fe);
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: 100vh;
+        }
+
+        .box {
+          background: white;
+          padding: 30px;
+          border-radius: 10px;
+          width: 300px;
+          text-align: center;
+        }
+
+        input {
+          width: 90%;
+          padding: 10px;
+          margin: 10px 0;
+        }
+
+        button {
+          width: 100%;
+          padding: 10px;
+          background: #4facfe;
+          color: white;
+          border: none;
+          cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>Login</h2>
+
+    <input id="u" placeholder="Username">
+    <input id="p" type="password" placeholder="Password">
+
+    <button onclick="login()">Login</button>
+</div>
+
+<script>
+    async function login(){
+     const res = await fetch('/api/auth/login',{
+      method:'POST',
+      credentials:'include',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        username:u.value.trim(),
+        password:p.value.trim()
+      })
+     });
+
+     const txt = await res.text();
+
+     if(txt === "success"){
+       location.href="dashboard.html";
+     } else {
+       alert("Invalid Login");
+     }
+    }
+</script>
+
+</body>
+</html>
